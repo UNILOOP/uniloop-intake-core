@@ -1,4 +1,5 @@
 import type React from "react";
+import { groupBlockDefinitions } from "../../../utils/groupBlockDefinitions";
 import { useState } from "react";
 import { Button } from "../../../components/ui/button";
 import {
@@ -190,24 +191,7 @@ export const ContentBlockPage: React.FC<ContentBlockPageProps> = ({
             <div className="mt-4">
               <h4 className="text-sm font-medium mb-2">Add Item</h4>
               {(() => {
-                // Separate blocks into default and custom
-                const defaultBlocks = Object.entries(state.definitions.blocks).filter(
-                  ([_, definition]) => {
-                    const defaultData = definition.generateDefaultData
-                      ? definition.generateDefaultData()
-                      : definition.defaultData;
-                    return !defaultData?.isCustom;
-                  }
-                );
-
-                const customBlocks = Object.entries(state.definitions.blocks).filter(
-                  ([_, definition]) => {
-                    const defaultData = definition.generateDefaultData
-                      ? definition.generateDefaultData()
-                      : definition.defaultData;
-                    return defaultData?.isCustom === true;
-                  }
-                );
+                const { defaultBlocks, customBlocks } = groupBlockDefinitions(Object.entries(state.definitions.blocks));
 
                 const hasCustomBlocks = customBlocks.length > 0;
 
@@ -241,7 +225,7 @@ export const ContentBlockPage: React.FC<ContentBlockPageProps> = ({
 
                 // If custom blocks exist, show tabs
                 return (
-                  <Tabs defaultValue="default" className="w-full">
+                  <Tabs defaultValue={defaultBlocks.length > 0 ? "default" : "custom"} className="w-full">
                     <TabsList>
                       <TabsTrigger value="default">Default Blocks</TabsTrigger>
                       <TabsTrigger value="custom">Custom Blocks</TabsTrigger>

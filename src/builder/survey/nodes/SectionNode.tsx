@@ -1,4 +1,5 @@
 import type React from "react";
+import { groupBlockDefinitions } from "../../../utils/groupBlockDefinitions";
 import { useState, Suspense, lazy, useRef, Fragment } from "react";
 import { Button } from "../../../components/ui/button";
 import { Card, CardContent, CardHeader, CardFooter } from "../../../components/ui/card";
@@ -185,24 +186,7 @@ export const SectionNode: React.FC<SectionNodeProps> = ({
 
   // Render the block sidebar (for pageless mode)
   const renderBlockSidebar = () => {
-    // Separate blocks into default and custom
-    const defaultBlocks = Object.entries(state.definitions.blocks).filter(
-      ([_, definition]) => {
-        const defaultData = definition.generateDefaultData
-          ? definition.generateDefaultData()
-          : definition.defaultData;
-        return !defaultData?.isCustom;
-      }
-    );
-
-    const customBlocks = Object.entries(state.definitions.blocks).filter(
-      ([_, definition]) => {
-        const defaultData = definition.generateDefaultData
-          ? definition.generateDefaultData()
-          : definition.defaultData;
-        return defaultData?.isCustom === true;
-      }
-    );
+    const { defaultBlocks, customBlocks } = groupBlockDefinitions(Object.entries(state.definitions.blocks));
 
     const hasCustomBlocks = customBlocks.length > 0;
 
@@ -230,7 +214,7 @@ export const SectionNode: React.FC<SectionNodeProps> = ({
         <h4 className="text-sm font-semibold mb-3">Add Block</h4>
 
         {hasCustomBlocks ? (
-          <Tabs defaultValue="default" className="w-full">
+          <Tabs defaultValue={defaultBlocks.length > 0 ? "default" : "custom"} className="w-full">
             <TabsList className="w-full mb-2">
               <TabsTrigger value="default" className="text-xs flex-1">Default</TabsTrigger>
               <TabsTrigger value="custom" className="text-xs flex-1">Custom</TabsTrigger>

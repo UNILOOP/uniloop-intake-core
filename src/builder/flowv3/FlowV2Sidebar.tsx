@@ -1,4 +1,5 @@
 import React from "react";
+import { groupBlockDefinitions } from "../../utils/groupBlockDefinitions";
 import { useSurveyBuilder } from "../../context/SurveyBuilderContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
 import { CircleDot } from "lucide-react";
@@ -11,24 +12,7 @@ interface FlowV2SidebarProps {
 export const FlowV2Sidebar: React.FC<FlowV2SidebarProps> = ({ onDragStart, onDragEnd }) => {
   const { state } = useSurveyBuilder();
 
-  // Separate default and custom blocks
-  const defaultBlocks = Object.entries(state.definitions.blocks).filter(
-    ([_, definition]) => {
-      const defaultData = definition.generateDefaultData
-        ? definition.generateDefaultData()
-        : definition.defaultData;
-      return !defaultData?.isCustom;
-    }
-  );
-
-  const customBlocks = Object.entries(state.definitions.blocks).filter(
-    ([_, definition]) => {
-      const defaultData = definition.generateDefaultData
-        ? definition.generateDefaultData()
-        : definition.defaultData;
-      return defaultData?.isCustom === true;
-    }
-  );
+  const { defaultBlocks, customBlocks } = groupBlockDefinitions(Object.entries(state.definitions.blocks));
 
   const hasCustomBlocks = customBlocks.length > 0;
 
@@ -92,7 +76,7 @@ export const FlowV2Sidebar: React.FC<FlowV2SidebarProps> = ({ onDragStart, onDra
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <div className="p-3">
           {hasCustomBlocks ? (
-            <Tabs defaultValue="default" className="w-full">
+            <Tabs defaultValue={defaultBlocks.length > 0 ? "default" : "custom"} className="w-full">
               <TabsList className="w-full mb-3 grid grid-cols-2">
                 <TabsTrigger value="default" className="text-xs">
                   Default

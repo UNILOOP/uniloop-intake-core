@@ -1,4 +1,5 @@
 import React, { useMemo, useCallback, memo } from "react";
+import { groupBlockDefinitions } from "../../utils/groupBlockDefinitions";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../components/ui/dialog";
 import { useSurveyBuilder } from "../../context/SurveyBuilderContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
@@ -70,23 +71,7 @@ const BlockSelectorDialogInner: React.FC<BlockSelectorDialogProps> = ({
       ([type]) => !blockTypes || blockTypes.includes(type)
     );
 
-    const defaultBlocks = blocks.filter(
-      ([_, definition]) => {
-        const defaultData = definition.generateDefaultData
-          ? definition.generateDefaultData()
-          : definition.defaultData;
-        return !defaultData?.isCustom;
-      }
-    );
-
-    const customBlocks = blocks.filter(
-      ([_, definition]) => {
-        const defaultData = definition.generateDefaultData
-          ? definition.generateDefaultData()
-          : definition.defaultData;
-        return defaultData?.isCustom === true;
-      }
-    );
+    const { defaultBlocks, customBlocks } = groupBlockDefinitions(blocks);
 
     return {
       defaultBlocks,

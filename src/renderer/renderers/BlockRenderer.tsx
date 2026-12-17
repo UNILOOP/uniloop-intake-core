@@ -6,6 +6,7 @@ import { useSurveyForm } from '../../context/SurveyFormContext';
 import { getBlockDataForRendering } from '../../utils/abTestUtils';
 import { ABTestIndicator } from '../../components/ui/ABTestIndicator';
 import { localizeBlockForRendering } from '../../utils/surveyUtils';
+import { findValidationRuleLink } from '../../utils/validationRuleLink';
 
 /**
  * A component that renders different types of blocks based on their type
@@ -20,6 +21,11 @@ export const BlockRenderer = forwardRef<HTMLElement, BlockRendererProps>((props,
 
     return localizeBlockForRendering(selectedBlock, language, surveyData.localizations);
   }, [block, analytics?.sessionId, enableDebug, abTestPreviewMode, language, surveyData.localizations]);
+
+  const errorLink = useMemo(
+    () => findValidationRuleLink(error, block.validationRules, blockToRender.validationRules),
+    [error, block.validationRules, blockToRender.validationRules],
+  );
 
   // If the block has a visibility condition and is explicitly not visible, don't render it
   if (isVisible === false) {
@@ -40,6 +46,19 @@ export const BlockRenderer = forwardRef<HTMLElement, BlockRendererProps>((props,
     <ABTestIndicator block={blockToRender} />
   ) : null;
 
+  // A failed rule can carry a link, e.g. a way out when an answer disqualifies
+  const errorLinkElement = errorLink ? (
+    <a
+      href={errorLink.url}
+      target="_top"
+      rel="noopener"
+      data-validation-link=""
+      className="mt-2 inline-block text-sm font-medium underline underline-offset-2"
+    >
+      {errorLink.text}
+    </a>
+  ) : null;
+
   // If there's a custom component for this block type, use it
   if (!blockDefinitionScope && customComponents && customComponents[blockToRender.type]) {
     const CustomComponent = customComponents[blockToRender.type] as React.FC<BlockRendererProps>;
@@ -47,6 +66,7 @@ export const BlockRenderer = forwardRef<HTMLElement, BlockRendererProps>((props,
       <>
         {abTestIndicator}
         <CustomComponent {...updatedProps} />
+        {errorLinkElement}
       </>
     );
   }
@@ -61,6 +81,7 @@ export const BlockRenderer = forwardRef<HTMLElement, BlockRendererProps>((props,
       <>
         {abTestIndicator}
         {blockDefinition.renderBlock(updatedProps)}
+        {errorLinkElement}
       </>
     );
   }

@@ -26,6 +26,10 @@ export interface ValidationRule {
   severity?: 'error' | 'warning';
   dependencies?: string[];
   condition?: string;
+  /** Optional link shown under the message, e.g. a way out when an answer disqualifies. */
+  linkText?: string;
+  /** Where the link goes: an http(s) address or a path on the same site. */
+  linkUrl?: string;
 }
 
 export interface ContentBlockItemProps {

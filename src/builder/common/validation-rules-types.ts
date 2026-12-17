@@ -81,6 +81,8 @@ export interface ValidationRule {
   severity?: 'error' | 'warning';
   dependencies?: string[];
   condition?: string; // Optional condition when this validation should apply
+  linkText?: string; // Optional link shown under the message
+  linkUrl?: string;
 }
 
 export interface ValidationRuleInput {

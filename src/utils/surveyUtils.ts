@@ -323,6 +323,7 @@ export function localizeBlockForRendering(
     localizedBlock.validationRules = block.validationRules.map((rule: any) => ({
       ...rule,
       message: localizeText(rule.message, language, localizations),
+      ...(rule.linkText ? { linkText: localizeText(rule.linkText, language, localizations) } : {}),
     }));
   }
 

@@ -264,6 +264,29 @@ export function ValidationRulesEditor({ data, onUpdate }: Props) {
           />
         </div>
 
+        {/* Optional link under the message */}
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label className="text-xs">Link Text (optional)</Label>
+            <Input
+              value={rule.linkText || ''}
+              onChange={(e) => updateRule(index, { linkText: e.target.value || undefined })}
+              placeholder="e.g., Back to our homepage"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-xs">Link URL</Label>
+            <Input
+              value={rule.linkUrl || ''}
+              onChange={(e) => updateRule(index, { linkUrl: e.target.value || undefined })}
+              placeholder="https://example.com"
+            />
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Shown under the message when this rule fails. Both fields are needed.
+        </p>
+
         {/* Severity */}
         <div className="space-y-2">
           <Label className="text-xs">Severity</Label>
